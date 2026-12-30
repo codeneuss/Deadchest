@@ -9,6 +9,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 
 import java.util.ArrayList;
@@ -31,6 +32,18 @@ public class ExplosionListener implements Listener {
         chestExplosionHandler(e);
     }
 
+    /**
+     * Withers break blocks through EntityChangeBlockEvent, not through an explosion.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityChangeBlockEvent(EntityChangeBlockEvent e) {
+        if (config.getBoolean(ConfigKey.INDESTRUCTIBLE_CHEST)
+                && isGraveBlock(e.getBlock().getType())
+                && DeadChestLoader.getChestData(e.getBlock().getLocation()) != null) {
+            e.setCancelled(true);
+        }
+    }
+
     public void chestExplosionHandler(Event e) {
         List<Block> blocklist = new ArrayList<>();
         if (e instanceof EntityExplodeEvent) {
@@ -41,8 +54,8 @@ public class ExplosionListener implements Listener {
 
         if (!blocklist.isEmpty()) {
             final InMemoryChestStore inMemoryChestStore = DeadChestLoader.getChestDataCache();
-            for (int i = 0; i < blocklist.size(); ++i) {
-                Block block = blocklist.get(i);
+            // Iterate over a copy: protected graves are removed from the live list.
+            for (Block block : new ArrayList<>(blocklist)) {
                 if (!isGraveBlock(block.getType())) {
                     continue;
                 }

@@ -160,4 +160,36 @@ class ExplosionListenerTest {
         assertFalse(deadChest.contains(cd), "ChestData should be removed after block explosion when destructible");
         verify(cd, times(1)).removeArmorStand();
     }
+
+    @Test
+    void testEntityExplosion_AdjacentGravesAreAllProtected() {
+        List<org.bukkit.block.Block> explodedBlocks = new ArrayList<>();
+        for (int x = 0; x < 3; x++) {
+            BlockMock block = world.getBlockAt(x, 64, 0);
+            block.setType(Material.CHEST);
+            createMockChestAt(block);
+            explodedBlocks.add(block);
+        }
+        when(DeadChestLoader.config.getBoolean(ConfigKey.INDESTRUCTIBLE_CHEST)).thenReturn(true);
+
+        Creeper creeper = (Creeper) world.spawnEntity(world.getBlockAt(0, 64, 0).getLocation(), EntityType.CREEPER);
+        EntityExplodeEvent event = new EntityExplodeEvent(creeper, creeper.getLocation(), explodedBlocks, 1.0f);
+        listener.onEntityExplodeEvent(event);
+
+        assertTrue(event.blockList().isEmpty());
+    }
+
+    @Test
+    void testWitherCannotBreakProtectedGrave() {
+        BlockMock block = world.getBlockAt(5, 64, 5);
+        block.setType(Material.CHEST);
+        createMockChestAt(block);
+        when(DeadChestLoader.config.getBoolean(ConfigKey.INDESTRUCTIBLE_CHEST)).thenReturn(true);
+
+        org.bukkit.event.entity.EntityChangeBlockEvent event = mock(org.bukkit.event.entity.EntityChangeBlockEvent.class);
+        when(event.getBlock()).thenReturn(block);
+        listener.onEntityChangeBlockEvent(event);
+
+        verify(event).setCancelled(true);
+    }
 }

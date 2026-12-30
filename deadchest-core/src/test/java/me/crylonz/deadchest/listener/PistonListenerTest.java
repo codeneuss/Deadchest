@@ -84,4 +84,22 @@ class PistonListenerTest {
 
         assertFalse(event.isCancelled(), "L'événement ne doit pas être annulé si le piston pousse un bloc normal");
     }
+
+    @Test
+    void testPistonCancelledWhenOrdinaryHeadPrecedesGrave() {
+        World world = server.addSimpleWorld("world");
+        Location graveLocation = new Location(world, 11, 64, 10);
+        ChestData cd = mock(ChestData.class);
+        when(cd.getChestLocation()).thenReturn(graveLocation);
+        deadChest.addChestData(cd);
+
+        List<Block> moved = new ArrayList<>();
+        moved.add(new BlockMock(Material.PLAYER_HEAD, new Location(world, 10, 64, 10)));
+        moved.add(new BlockMock(Material.PLAYER_HEAD, graveLocation));
+
+        BlockPistonExtendEvent event = new BlockPistonExtendEvent(new BlockMock(Material.PISTON), moved, BlockFace.NORTH);
+        listener.onBlockPistonExtendEvent(event);
+
+        assertTrue(event.isCancelled());
+    }
 }

@@ -1,6 +1,6 @@
 allprojects {
     group = "me.crylonz.deadchest"
-    version = "4.31.1"
+    version = "4.31.1-hardened.1"
 }
 
 tasks.register("printVersion") {

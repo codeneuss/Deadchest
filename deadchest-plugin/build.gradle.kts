@@ -48,7 +48,6 @@ repositories {
 
 dependencies {
     implementation(project(":deadchest-core"))
-    implementation("org.bstats:bstats-bukkit:2.2.1")
     compileOnly("org.spigotmc:spigot-api:1.21-R0.1-SNAPSHOT")
 }
 
@@ -63,7 +62,6 @@ tasks.named<Test>("test") {
 }
 
 tasks.withType<ShadowJar> {
-    relocate("org.bstats", "me.crylonz.deadchest")
     archiveFileName.set("dead-chest-${project.version}.jar")
 }
 

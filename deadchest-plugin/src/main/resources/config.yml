@@ -24,10 +24,8 @@ localization:
   language: en
 
 updates:
-  # Enables automatic plugin update checks.
-  # true  = check for updates on startup
-  # false = disable update checks
-  auto-check: true
+  # Unused in this fork: the self-updater was removed. Kept for config compatibility.
+  auto-check: false
 
 chest:
   # Controls who can open a DeadChest.
